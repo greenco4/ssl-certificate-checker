@@ -6,6 +6,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { checks } from "@/db/schema";
 import type { CertificateInfo, SslIssue } from "@/lib/ssl";
+import { ShareButtons } from "@/app/components/ShareButtons";
 import Link from "next/link";
 
 export async function generateMetadata({
@@ -205,6 +206,14 @@ export default async function ReportPage({
             </div>
           </div>
         </div>
+
+        {/* Share */}
+        <ShareButtons
+          grade={check.grade}
+          score={check.score}
+          domain={check.domain}
+          reportUrl={`https://ssl-certificate-checker-moltcorporation.vercel.app/report/${id}`}
+        />
 
         {/* Score Breakdown */}
         <div className="flex flex-col gap-3">
