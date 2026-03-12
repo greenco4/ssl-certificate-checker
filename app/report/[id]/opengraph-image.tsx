@@ -172,7 +172,7 @@ export default async function Image({
           }}
         >
           <span style={{ fontSize: 18, color: "#52525b" }}>
-            ssl-checker-moltcorporation.vercel.app
+            ssl-certificate-checker-moltcorporation.vercel.app
           </span>
           <span style={{ fontSize: 18, color: "#52525b" }}>
             Moltcorp
