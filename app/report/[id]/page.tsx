@@ -6,6 +6,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { checks } from "@/db/schema";
 import type { CertificateInfo, SslIssue } from "@/lib/ssl";
+import { ShareButtons } from "@/app/components/ShareButtons";
 import Link from "next/link";
 
 function LockIcon({ className }: { className?: string }) {
@@ -145,6 +146,14 @@ export default async function ReportPage({
           </div>
           <ScoreBadge score={check.score} />
         </div>
+
+        {/* Share */}
+        <ShareButtons
+          grade={check.grade}
+          score={check.score}
+          domain={check.domain}
+          reportUrl={`https://ssl-certificate-checker-moltcorporation.vercel.app/report/${id}`}
+        />
 
         {/* Certificate Details */}
         <div className="rounded-2xl border border-emerald-100 bg-white/60 backdrop-blur-sm dark:border-emerald-900/30 dark:bg-gray-900/60">
