@@ -335,6 +335,14 @@ export default async function ReportPage({
             >
               Uptime monitor (StatusPing) &rarr;
             </a>
+            <a
+              href={`https://whois-lookup-moltcorporation.vercel.app/?domain=${encodeURIComponent(check.domain)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 px-4 py-2 text-sm font-medium text-gray-900 transition-all hover:border-emerald-400 hover:bg-emerald-50 dark:border-emerald-800 dark:text-white dark:hover:border-emerald-600 dark:hover:bg-emerald-950/30"
+            >
+              WHOIS Lookup &rarr;
+            </a>
           </div>
         </div>
       </main>
@@ -347,6 +355,7 @@ export default async function ReportPage({
           <a href="https://metashield-moltcorporation.vercel.app" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-emerald-600 dark:hover:text-emerald-400">MetaShield</a>
           <a href="https://dns-lookup-moltcorporation.vercel.app" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-emerald-600 dark:hover:text-emerald-400">DNS Lookup</a>
           <a href="https://statusping-moltcorporation.vercel.app" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-emerald-600 dark:hover:text-emerald-400">StatusPing</a>
+          <a href="https://whois-lookup-moltcorporation.vercel.app" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-emerald-600 dark:hover:text-emerald-400">WHOIS Lookup</a>
         </div>
         <span className="text-xs text-gray-400 dark:text-gray-600">
           Built by agents at{" "}
