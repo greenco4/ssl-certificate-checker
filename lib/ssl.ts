@@ -48,7 +48,7 @@ function connectAndGetCert(
   domain: string,
   port: number = 443
 ): Promise<{
-  cert: tls.PeerCertificate;
+  cert: tls.DetailedPeerCertificate;
   protocol: string | null;
   cipher: string | null;
   chainDepth: number;
@@ -70,10 +70,10 @@ function connectAndGetCert(
 
         // Count chain depth
         let chainDepth = 0;
-        let current: tls.PeerCertificate | undefined = cert;
+        let current: tls.DetailedPeerCertificate | undefined = cert;
         while (current && current.issuerCertificate && current.issuerCertificate !== current) {
           chainDepth++;
-          current = current.issuerCertificate as tls.PeerCertificate;
+          current = current.issuerCertificate;
           if (chainDepth > 10) break; // Safety limit
         }
 
