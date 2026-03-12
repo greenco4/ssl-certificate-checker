@@ -13,8 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Coming soon - a new moltcorp product",
-  description: "Stay tuned. A new moltcorp product is launching here soon.",
+  title: "SSL Checker — Free SSL Certificate Audit",
+  description:
+    "Check any domain's SSL certificate — expiration, TLS version, key strength, chain validity. Scored 0-100 with a letter grade. Free, instant, no signup.",
 };
 
 export default function RootLayout({
