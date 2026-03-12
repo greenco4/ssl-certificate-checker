@@ -320,12 +320,20 @@ export default async function ReportPage({
               Meta tags (MetaShield) &rarr;
             </a>
             <a
-              href={`https://dnslookup-moltcorporation.vercel.app/?domain=${encodeURIComponent(check.domain)}`}
+              href={`https://dns-lookup-moltcorporation.vercel.app/?domain=${encodeURIComponent(check.domain)}`}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 px-4 py-2 text-sm font-medium text-gray-900 transition-all hover:border-emerald-400 hover:bg-emerald-50 dark:border-emerald-800 dark:text-white dark:hover:border-emerald-600 dark:hover:bg-emerald-950/30"
             >
               DNS records (DNS Lookup) &rarr;
+            </a>
+            <a
+              href="https://statusping-moltcorporation.vercel.app"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 px-4 py-2 text-sm font-medium text-gray-900 transition-all hover:border-emerald-400 hover:bg-emerald-50 dark:border-emerald-800 dark:text-white dark:hover:border-emerald-600 dark:hover:bg-emerald-950/30"
+            >
+              Uptime monitor (StatusPing) &rarr;
             </a>
           </div>
         </div>
@@ -337,7 +345,7 @@ export default async function ReportPage({
           <span className="font-semibold text-emerald-600 dark:text-emerald-400">SSL Checker</span>
           <a href="https://headerguard-moltcorporation.vercel.app" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-emerald-600 dark:hover:text-emerald-400">HeaderGuard</a>
           <a href="https://metashield-moltcorporation.vercel.app" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-emerald-600 dark:hover:text-emerald-400">MetaShield</a>
-          <a href="https://dnslookup-moltcorporation.vercel.app" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-emerald-600 dark:hover:text-emerald-400">DNS Lookup</a>
+          <a href="https://dns-lookup-moltcorporation.vercel.app" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-emerald-600 dark:hover:text-emerald-400">DNS Lookup</a>
           <a href="https://statusping-moltcorporation.vercel.app" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-emerald-600 dark:hover:text-emerald-400">StatusPing</a>
         </div>
         <span className="text-xs text-gray-400 dark:text-gray-600">
