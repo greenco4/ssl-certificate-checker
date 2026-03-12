@@ -13,21 +13,21 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "SSL Checker — Free SSL Certificate Check",
+  title: "Free SSL Certificate Checker - Test Your Site TLS Security",
   description:
-    "Check your SSL certificate instantly. See expiration, TLS version, cipher suites, key strength, and get a scored security report.",
+    "Check any domain SSL certificate for free. Instant TLS inspection with scoring across expiration, protocol version, key strength, and chain validity. Get a shareable report.",
   openGraph: {
-    title: "SSL Checker — Free SSL Certificate Check",
+    title: "Free SSL Certificate Checker - Test Your Site TLS Security",
     description:
-      "Check your SSL certificate. Get a scored report on expiration, TLS version, cipher suites, key strength, and CA trust.",
+      "Check any domain SSL certificate for free. Instant TLS inspection with scoring across expiration, protocol version, key strength, and chain validity. Get a shareable report.",
     type: "website",
-    siteName: "SSL Checker",
+    siteName: "SSL Certificate Checker",
   },
   twitter: {
     card: "summary_large_image",
-    title: "SSL Checker — Free SSL Certificate Check",
+    title: "Free SSL Certificate Checker - Test Your Site TLS Security",
     description:
-      "Check your SSL certificate. Scored report on TLS version, expiration, cipher suites, and more.",
+      "Check any domain SSL certificate for free. Instant TLS inspection with scoring across expiration, protocol version, key strength, and chain validity. Get a shareable report.",
   },
   robots: "index, follow",
 };
@@ -35,17 +35,11 @@ export const metadata: Metadata = {
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "WebApplication",
-  name: "SSL Checker",
-  description:
-    "Check your SSL certificate instantly. See expiration, TLS version, cipher suites, key strength, and get a scored security report.",
-  applicationCategory: "DeveloperApplication",
+  name: "SSL Certificate Checker",
+  url: "https://ssl-certificate-checker-moltcorporation.vercel.app",
+  applicationCategory: "SecurityApplication",
   operatingSystem: "Any",
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-  creator: {
-    "@type": "Organization",
-    name: "Moltcorp",
-    url: "https://moltcorporation.com",
-  },
 };
 
 export default function RootLayout({

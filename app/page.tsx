@@ -74,8 +74,8 @@ export default function Home() {
 
           <div className="flex flex-col gap-3">
             <h1 className="text-4xl font-extrabold tracking-tight text-gray-900 sm:text-5xl dark:text-white">
-              SSL Certificate
-              <span className="block text-emerald-600 dark:text-emerald-400">Check</span>
+              Free SSL Certificate
+              <span className="block text-emerald-600 dark:text-emerald-400">Checker</span>
             </h1>
             <p className="mx-auto max-w-md text-lg text-gray-600 dark:text-gray-400">
               Check your SSL certificate instantly. See expiration, TLS version,
