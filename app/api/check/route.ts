@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createHash } from "crypto";
 import { db } from "@/db";
-import { checks } from "@/db/schema";
+import { checks, paidEntitlements } from "@/db/schema";
 import { checkSsl } from "@/lib/ssl";
-import { sql } from "drizzle-orm";
+import { sql, eq, and } from "drizzle-orm";
 
 const FREE_LIMIT = 10;
 const WINDOW_MS = 24 * 60 * 60 * 1000;
@@ -35,24 +35,39 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Invalid domain name" }, { status: 400 });
   }
 
+  // Check Pro status
+  const proEmail = request.cookies.get("sslchecker_pro_email")?.value;
+  let isPro = false;
+  if (proEmail) {
+    const [entitlement] = await db
+      .select()
+      .from(paidEntitlements)
+      .where(and(eq(paidEntitlements.email, proEmail.toLowerCase().trim()), eq(paidEntitlements.active, true)))
+      .limit(1);
+    isPro = !!entitlement;
+  }
+
   const forwarded = request.headers.get("x-forwarded-for");
   const ip = forwarded?.split(",")[0]?.trim() || "unknown";
   const ipHash = createHash("sha256").update(ip).digest("hex");
 
-  const windowStart = new Date(Date.now() - WINDOW_MS);
-  const [countResult] = await db
-    .select({ count: sql<number>`count(*)::int` })
-    .from(checks)
-    .where(
-      sql`${checks.ipHash} = ${ipHash} AND ${checks.createdAt} >= ${windowStart}`
-    );
+  let used = 0;
+  if (!isPro) {
+    const windowStart = new Date(Date.now() - WINDOW_MS);
+    const [countResult] = await db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(checks)
+      .where(
+        sql`${checks.ipHash} = ${ipHash} AND ${checks.createdAt} >= ${windowStart}`
+      );
 
-  const used = countResult?.count ?? 0;
-  if (used >= FREE_LIMIT) {
-    return NextResponse.json(
-      { error: "Rate limit exceeded. Free tier allows 10 checks per 24 hours.", remaining: 0 },
-      { status: 429 }
-    );
+    used = countResult?.count ?? 0;
+    if (used >= FREE_LIMIT) {
+      return NextResponse.json(
+        { error: "Rate limit exceeded. Free tier allows 10 checks per 24 hours. Upgrade to Pro for unlimited.", remaining: 0 },
+        { status: 429 }
+      );
+    }
   }
 
   let result;
@@ -80,6 +95,7 @@ export async function POST(request: NextRequest) {
     domain,
     score: result.score,
     grade: result.grade,
-    remaining: FREE_LIMIT - used - 1,
+    remaining: isPro ? -1 : FREE_LIMIT - used - 1,
+    isPro,
   });
 }
