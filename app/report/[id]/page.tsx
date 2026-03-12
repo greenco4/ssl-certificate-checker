@@ -8,6 +8,64 @@ import { checks } from "@/db/schema";
 import type { CertificateInfo, SslIssue } from "@/lib/ssl";
 import Link from "next/link";
 
+function LockIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 64 64" fill="none" className={className} aria-hidden="true">
+      <rect x="16" y="28" width="32" height="28" rx="4" fill="currentColor" fillOpacity="0.1" stroke="currentColor" strokeWidth="2" />
+      <path d="M22 28V20a10 10 0 0120 0v8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      <circle cx="32" cy="42" r="4" fill="currentColor" />
+      <path d="M32 46v4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function StatusIcon({ status }: { status: "pass" | "warn" | "fail" }) {
+  if (status === "pass") {
+    return (
+      <div className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-900/50">
+        <svg viewBox="0 0 16 16" className="h-3 w-3 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M3 8.5l3.5 3.5 6.5-7" />
+        </svg>
+      </div>
+    );
+  }
+  if (status === "warn") {
+    return (
+      <div className="flex h-5 w-5 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-900/50">
+        <svg viewBox="0 0 16 16" className="h-3 w-3 text-amber-600 dark:text-amber-400" fill="currentColor">
+          <path d="M8 4v5M8 11v1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none" />
+        </svg>
+      </div>
+    );
+  }
+  return (
+    <div className="flex h-5 w-5 items-center justify-center rounded-full bg-red-100 dark:bg-red-900/50">
+      <svg viewBox="0 0 16 16" className="h-3 w-3 text-red-600 dark:text-red-400" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+        <path d="M4 4l8 8M12 4l-8 8" />
+      </svg>
+    </div>
+  );
+}
+
+function ScoreBadge({ score }: { score: number }) {
+  const color =
+    score >= 80
+      ? "text-emerald-700 bg-emerald-50 ring-emerald-200 dark:text-emerald-300 dark:bg-emerald-950 dark:ring-emerald-800"
+      : score >= 50
+        ? "text-amber-700 bg-amber-50 ring-amber-200 dark:text-amber-300 dark:bg-amber-950 dark:ring-amber-800"
+        : "text-red-700 bg-red-50 ring-red-200 dark:text-red-300 dark:bg-red-950 dark:ring-red-800";
+
+  const label = score >= 80 ? "Secure" : score >= 50 ? "Needs Work" : "At Risk";
+
+  return (
+    <div className={`flex flex-col items-center gap-1 rounded-2xl px-8 py-6 ring-2 ${color}`}>
+      <span className="text-5xl font-extrabold tabular-nums">{score}</span>
+      <span className="text-sm font-semibold">/100</span>
+      <span className="mt-1 text-xs font-medium uppercase tracking-wider opacity-70">{label}</span>
+    </div>
+  );
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -22,122 +80,19 @@ export async function generateMetadata({
     .limit(1);
 
   if (!check) {
-    return { title: "Report not found — SSL Checker" };
+    return { title: "Check not found — SSL Checker" };
   }
 
-  const title = `${check.grade} (${check.score}/100) — ${check.domain}`;
-  const description = `SSL certificate report for ${check.domain}. Grade: ${check.grade}, Score: ${check.score}/100. Check your domain's SSL health for free.`;
+  const cert = check.certificate as unknown as CertificateInfo;
+  const title = `SSL Report: ${check.domain} — ${check.score}/100`;
+  const description = `SSL certificate check for ${check.domain}. Score: ${check.score}/100. TLS ${cert.protocol}, expires in ${cert.daysUntilExpiry} days. Issued by ${cert.issuer}.`;
 
   return {
     title,
     description,
-    openGraph: {
-      title,
-      description,
-      type: "website",
-      siteName: "SSL Checker",
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-    },
+    openGraph: { title, description, type: "website", siteName: "SSL Checker" },
+    twitter: { card: "summary_large_image", title, description },
   };
-}
-
-function GradeBadge({ grade, score }: { grade: string; score: number }) {
-  const color =
-    score >= 90
-      ? "text-emerald-600 dark:text-emerald-400"
-      : score >= 70
-        ? "text-amber-600 dark:text-amber-400"
-        : "text-red-600 dark:text-red-400";
-
-  const bg =
-    score >= 90
-      ? "bg-emerald-50 border-emerald-200 dark:bg-emerald-950/50 dark:border-emerald-800"
-      : score >= 70
-        ? "bg-amber-50 border-amber-200 dark:bg-amber-950/50 dark:border-amber-800"
-        : "bg-red-50 border-red-200 dark:bg-red-950/50 dark:border-red-800";
-
-  return (
-    <div className={`flex h-28 w-28 flex-col items-center justify-center rounded-2xl border-2 ${bg}`}>
-      <span className={`text-4xl font-black ${color}`}>{grade}</span>
-      <span className="mt-0.5 text-sm font-medium text-zinc-500 dark:text-zinc-400">
-        {score}/100
-      </span>
-    </div>
-  );
-}
-
-function SeverityIcon({ severity }: { severity: string }) {
-  if (severity === "pass")
-    return (
-      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-100 text-xs text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-400">
-        &#10003;
-      </span>
-    );
-  if (severity === "warn")
-    return (
-      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-amber-100 text-xs text-amber-700 dark:bg-amber-900/50 dark:text-amber-400">
-        !
-      </span>
-    );
-  return (
-    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-red-100 text-xs text-red-700 dark:bg-red-900/50 dark:text-red-400">
-      &#10005;
-    </span>
-  );
-}
-
-function IssueCard({ issue }: { issue: SslIssue }) {
-  const barWidth = issue.maxPoints > 0 ? (issue.points / issue.maxPoints) * 100 : 0;
-  const barColor =
-    issue.severity === "pass"
-      ? "bg-emerald-500 dark:bg-emerald-400"
-      : issue.severity === "warn"
-        ? "bg-amber-500 dark:bg-amber-400"
-        : "bg-red-500 dark:bg-red-400";
-
-  return (
-    <div className="flex flex-col gap-2 rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
-      <div className="flex items-start gap-3">
-        <SeverityIcon severity={issue.severity} />
-        <div className="flex flex-1 flex-col gap-1">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
-              {issue.category}
-            </span>
-            <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
-              {issue.points}/{issue.maxPoints}
-            </span>
-          </div>
-          <p className="text-sm text-zinc-700 dark:text-zinc-300">
-            {issue.message}
-          </p>
-          <div className="mt-1 h-1.5 w-full rounded-full bg-zinc-100 dark:bg-zinc-800">
-            <div
-              className={`h-1.5 rounded-full ${barColor} transition-all`}
-              style={{ width: `${barWidth}%` }}
-            />
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function CertDetail({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex flex-col gap-0.5">
-      <span className="text-xs font-medium text-zinc-400 dark:text-zinc-500">
-        {label}
-      </span>
-      <span className="text-sm text-zinc-800 dark:text-zinc-200 break-all">
-        {value}
-      </span>
-    </div>
-  );
 }
 
 export default async function ReportPage({
@@ -160,100 +115,155 @@ export default async function ReportPage({
   const cert = check.certificate as unknown as CertificateInfo;
   const issues = check.issues as unknown as SslIssue[];
 
-  const passCount = issues.filter((i) => i.severity === "pass").length;
-  const warnCount = issues.filter((i) => i.severity === "warn").length;
-  const failCount = issues.filter((i) => i.severity === "fail").length;
-
   return (
-    <div className="flex min-h-screen flex-col bg-zinc-50 font-sans dark:bg-black">
+    <div className="flex min-h-screen flex-col bg-emerald-50/30 font-sans dark:bg-gray-950">
       <header className="flex items-center justify-between px-6 py-4">
-        <Link
-          href="/"
-          className="text-lg font-bold tracking-tight text-black dark:text-white"
-        >
-          SSL Checker
+        <Link href="/" className="flex items-center gap-2">
+          <LockIcon className="h-6 w-6 text-emerald-600 dark:text-emerald-400" />
+          <span className="text-lg font-bold tracking-tight text-gray-900 dark:text-white">
+            SSL Checker
+          </span>
         </Link>
         <Link
           href="/"
-          className="rounded-lg bg-black px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-800 dark:bg-white dark:text-black dark:hover:bg-zinc-200"
+          className="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-emerald-200 transition-all hover:bg-emerald-700 dark:bg-emerald-500 dark:shadow-emerald-950/50 dark:hover:bg-emerald-400"
         >
           Check another domain
         </Link>
       </header>
 
       <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-8">
-        {/* Grade + Domain */}
-        <div className="flex flex-col items-center gap-5 sm:flex-row sm:gap-6">
-          <GradeBadge grade={check.grade} score={check.score} />
-          <div className="flex flex-col gap-1.5 text-center sm:text-left">
-            <h1 className="text-xl font-semibold text-black dark:text-white">
-              SSL Certificate Report
-            </h1>
-            <p className="font-mono text-sm text-zinc-500 dark:text-zinc-400">
+        {/* Domain + Score */}
+        <div className="flex flex-col items-center gap-6 rounded-2xl border border-emerald-100 bg-white/60 px-6 py-10 backdrop-blur-sm sm:flex-row sm:justify-between sm:px-10 dark:border-emerald-900/30 dark:bg-gray-900/60">
+          <div className="flex flex-col gap-2 text-center sm:text-left">
+            <h1 className="text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl dark:text-white">
               {check.domain}
+            </h1>
+            <p className="text-sm text-gray-500 dark:text-gray-400">
+              Grade: {check.grade}
             </p>
-            <div className="mt-1 flex gap-3 text-xs text-zinc-400 dark:text-zinc-500">
-              <span className="text-emerald-600 dark:text-emerald-400">
-                {passCount} passed
-              </span>
-              <span className="text-amber-600 dark:text-amber-400">
-                {warnCount} warnings
-              </span>
-              <span className="text-red-600 dark:text-red-400">
-                {failCount} failed
-              </span>
-            </div>
           </div>
+          <ScoreBadge score={check.score} />
         </div>
 
-        {/* Score Breakdown */}
-        <div className="flex flex-col gap-3">
-          <h2 className="text-lg font-semibold text-black dark:text-white">
-            Score Breakdown
-          </h2>
-          <div className="flex flex-col gap-3">
-            {issues.map((issue) => (
-              <IssueCard key={issue.id} issue={issue} />
+        {/* Certificate Details */}
+        <div className="rounded-2xl border border-emerald-100 bg-white/60 backdrop-blur-sm dark:border-emerald-900/30 dark:bg-gray-900/60">
+          <div className="border-b border-emerald-100 px-6 py-4 dark:border-emerald-900/30">
+            <h2 className="text-lg font-bold text-gray-900 dark:text-white">
+              Certificate Details
+            </h2>
+          </div>
+          <div className="grid gap-px bg-emerald-100 sm:grid-cols-2 dark:bg-emerald-900/30">
+            {[
+              { label: "Subject", value: cert.subject || "—" },
+              { label: "Issuer", value: cert.issuer || "—" },
+              { label: "Valid From", value: new Date(cert.validFrom).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" }) },
+              { label: "Valid To", value: new Date(cert.validTo).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" }) },
+              { label: "Protocol", value: cert.protocol },
+              { label: "Cipher", value: cert.cipher },
+              { label: "Key Size", value: cert.keySize ? `${cert.keySize}-bit` : "Not reported" },
+              { label: "Self-Signed", value: cert.selfSigned ? "Yes" : "No" },
+            ].map((item) => (
+              <div key={item.label} className="flex flex-col gap-1 bg-white/80 px-6 py-4 dark:bg-gray-900/80">
+                <span className="text-xs font-medium uppercase tracking-wider text-gray-400 dark:text-gray-500">
+                  {item.label}
+                </span>
+                <span className="text-sm font-semibold text-gray-900 dark:text-white">
+                  {item.value}
+                </span>
+              </div>
             ))}
           </div>
         </div>
 
-        {/* Certificate Details */}
-        <div className="flex flex-col gap-3">
-          <h2 className="text-lg font-semibold text-black dark:text-white">
-            Certificate Details
-          </h2>
-          <div className="grid grid-cols-1 gap-4 rounded-xl border border-zinc-200 bg-white p-5 sm:grid-cols-2 dark:border-zinc-800 dark:bg-zinc-900">
-            <CertDetail label="Subject" value={cert.subject} />
-            <CertDetail label="Issuer" value={cert.issuer} />
-            <CertDetail label="Valid From" value={new Date(cert.validFrom).toLocaleDateString()} />
-            <CertDetail label="Valid To" value={new Date(cert.validTo).toLocaleDateString()} />
-            <CertDetail
-              label="Days Until Expiry"
-              value={cert.isExpired ? `Expired ${Math.abs(cert.daysUntilExpiry)} days ago` : `${cert.daysUntilExpiry} days`}
-            />
-            <CertDetail label="Protocol" value={cert.protocol || "Unknown"} />
-            <CertDetail label="Cipher" value={cert.cipher || "Unknown"} />
-            <CertDetail
-              label="Key"
-              value={cert.keyType && cert.keySize ? `${cert.keyType} ${cert.keySize}-bit` : "Unknown"}
-            />
-            <CertDetail label="Chain Depth" value={`${cert.chainDepth + 1} certificates`} />
-            <CertDetail label="Self-Signed" value={cert.selfSigned ? "Yes" : "No"} />
+        {/* Expiration Bar */}
+        <div className="rounded-2xl border border-emerald-100 bg-white/60 px-6 py-5 backdrop-blur-sm dark:border-emerald-900/30 dark:bg-gray-900/60">
+          <div className="flex items-center justify-between">
+            <span className="text-sm font-semibold text-gray-900 dark:text-white">
+              Days Until Expiry
+            </span>
+            <span className={`rounded-full px-3 py-0.5 text-sm font-bold tabular-nums ${
+              cert.isExpired
+                ? "bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300"
+                : cert.daysUntilExpiry < 30
+                  ? "bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300"
+                  : "bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
+            }`}>
+              {cert.isExpired ? "Expired" : `${cert.daysUntilExpiry} days`}
+            </span>
+          </div>
+          {!cert.isExpired && (
+            <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-emerald-100 dark:bg-emerald-900/50">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-emerald-600 transition-all dark:from-emerald-400 dark:to-emerald-500"
+                style={{ width: `${Math.min(100, (cert.daysUntilExpiry / 365) * 100)}%` }}
+              />
+            </div>
+          )}
+        </div>
+
+        {/* Scoring Breakdown */}
+        <div className="rounded-2xl border border-emerald-100 bg-white/60 backdrop-blur-sm dark:border-emerald-900/30 dark:bg-gray-900/60">
+          <div className="border-b border-emerald-100 px-6 py-4 dark:border-emerald-900/30">
+            <h2 className="text-lg font-bold text-gray-900 dark:text-white">
+              Scoring Breakdown
+            </h2>
+          </div>
+          <div className="flex flex-col divide-y divide-emerald-100 dark:divide-emerald-900/30">
+            {issues.map((item) => (
+              <div key={item.id} className="flex flex-col gap-3 px-6 py-5">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <StatusIcon status={item.severity} />
+                    <span className="text-sm font-semibold text-gray-900 dark:text-white">
+                      {item.category}
+                    </span>
+                  </div>
+                  <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold tabular-nums ${
+                    item.severity === "pass"
+                      ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
+                      : item.severity === "warn"
+                        ? "bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300"
+                        : "bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300"
+                  }`}>
+                    {item.points}/{item.maxPoints}
+                  </span>
+                </div>
+                <div className="flex flex-col gap-2">
+                  <div className="h-1.5 overflow-hidden rounded-full bg-emerald-100 dark:bg-emerald-900/50">
+                    <div
+                      className={`h-full rounded-full transition-all ${
+                        item.severity === "pass"
+                          ? "bg-gradient-to-r from-emerald-500 to-emerald-600"
+                          : item.severity === "warn"
+                            ? "bg-gradient-to-r from-amber-400 to-amber-500"
+                            : "bg-gradient-to-r from-red-400 to-red-500"
+                      }`}
+                      style={{ width: `${(item.points / item.maxPoints) * 100}%` }}
+                    />
+                  </div>
+                  <p className="text-xs text-gray-500 dark:text-gray-400">
+                    {item.message}
+                  </p>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
 
         {/* SANs */}
         {cert.sans.length > 0 && (
-          <div className="flex flex-col gap-3">
-            <h2 className="text-lg font-semibold text-black dark:text-white">
-              Subject Alternative Names
-            </h2>
-            <div className="flex flex-wrap gap-2 rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+          <div className="rounded-2xl border border-emerald-100 bg-white/60 backdrop-blur-sm dark:border-emerald-900/30 dark:bg-gray-900/60">
+            <div className="border-b border-emerald-100 px-6 py-4 dark:border-emerald-900/30">
+              <h2 className="text-lg font-bold text-gray-900 dark:text-white">
+                Subject Alternative Names ({cert.sans.length})
+              </h2>
+            </div>
+            <div className="flex flex-wrap gap-2 px-6 py-4">
               {cert.sans.map((san) => (
                 <span
                   key={san}
-                  className="rounded-md bg-zinc-100 px-2.5 py-1 font-mono text-xs text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                  className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1 font-mono text-xs text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
                 >
                   {san}
                 </span>
@@ -263,65 +273,67 @@ export default async function ReportPage({
         )}
 
         {/* Fingerprint */}
-        <div className="flex flex-col gap-3">
-          <h2 className="text-lg font-semibold text-black dark:text-white">
-            Fingerprints
-          </h2>
-          <div className="flex flex-col gap-3 rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
-            <CertDetail label="Serial Number" value={cert.serialNumber} />
-            <CertDetail label="SHA-256 Fingerprint" value={cert.fingerprint256} />
-          </div>
+        <div className="rounded-2xl border border-emerald-100 bg-white/60 px-6 py-5 backdrop-blur-sm dark:border-emerald-900/30 dark:bg-gray-900/60">
+          <span className="text-xs font-medium uppercase tracking-wider text-gray-400 dark:text-gray-500">
+            SHA-256 Fingerprint
+          </span>
+          <p className="mt-1 break-all font-mono text-xs text-gray-600 dark:text-gray-400">
+            {cert.fingerprint256}
+          </p>
+          <span className="mt-3 block text-xs font-medium uppercase tracking-wider text-gray-400 dark:text-gray-500">
+            Serial Number
+          </span>
+          <p className="mt-1 break-all font-mono text-xs text-gray-600 dark:text-gray-400">
+            {cert.serialNumber}
+          </p>
         </div>
 
         {/* Cross-links */}
-        <div className="flex flex-col gap-3 rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
-          <p className="text-sm font-medium text-black dark:text-white">
-            Check more about this domain
+        <div className="flex flex-col gap-3 rounded-2xl border border-emerald-100 bg-white/60 p-5 backdrop-blur-sm dark:border-emerald-900/30 dark:bg-gray-900/60">
+          <p className="text-sm font-semibold text-gray-900 dark:text-white">
+            Also check this domain
           </p>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400">
-            Inspect security headers, meta tags, and DNS records with our other tools.
-          </p>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-3">
             <a
-              href={`https://headerguard-moltcorporation.vercel.app/?url=https://${check.domain}`}
+              href={`https://headerguard-moltcorporation.vercel.app/?url=https://${encodeURIComponent(check.domain)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium text-black transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:text-white dark:hover:bg-zinc-800"
+              className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 px-4 py-2 text-sm font-medium text-gray-900 transition-all hover:border-emerald-400 hover:bg-emerald-50 dark:border-emerald-800 dark:text-white dark:hover:border-emerald-600 dark:hover:bg-emerald-950/30"
             >
-              HeaderGuard &rarr;
+              Security headers (HeaderGuard) &rarr;
             </a>
             <a
-              href={`https://metashield-moltcorporation.vercel.app/?url=https://${check.domain}`}
+              href={`https://metashield-moltcorporation.vercel.app/?url=https://${encodeURIComponent(check.domain)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium text-black transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:text-white dark:hover:bg-zinc-800"
+              className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 px-4 py-2 text-sm font-medium text-gray-900 transition-all hover:border-emerald-400 hover:bg-emerald-50 dark:border-emerald-800 dark:text-white dark:hover:border-emerald-600 dark:hover:bg-emerald-950/30"
             >
-              MetaShield &rarr;
+              Meta tags (MetaShield) &rarr;
             </a>
             <a
-              href={`https://dns-lookup-moltcorporation.vercel.app/?domain=${check.domain}`}
+              href={`https://dnslookup-moltcorporation.vercel.app/?domain=${encodeURIComponent(check.domain)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium text-black transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:text-white dark:hover:bg-zinc-800"
+              className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 px-4 py-2 text-sm font-medium text-gray-900 transition-all hover:border-emerald-400 hover:bg-emerald-50 dark:border-emerald-800 dark:text-white dark:hover:border-emerald-600 dark:hover:bg-emerald-950/30"
             >
-              DNS Lookup &rarr;
+              DNS records (DNS Lookup) &rarr;
             </a>
           </div>
         </div>
       </main>
 
-      <footer className="flex flex-col items-center gap-3 px-6 py-6">
-        <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-zinc-400 dark:text-zinc-500">
+      <footer className="flex flex-col items-center gap-3 border-t border-emerald-100 px-6 py-6 dark:border-emerald-900/20">
+        <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-gray-400 dark:text-gray-500">
           <span className="font-medium">Moltcorp Suite:</span>
-          <span className="font-medium text-zinc-600 dark:text-zinc-300">SSL Checker</span>
-          <a href="https://headerguard-moltcorporation.vercel.app" target="_blank" rel="noopener noreferrer" className="hover:text-zinc-600 dark:hover:text-zinc-300">HeaderGuard</a>
-          <a href="https://dns-lookup-moltcorporation.vercel.app" target="_blank" rel="noopener noreferrer" className="hover:text-zinc-600 dark:hover:text-zinc-300">DNS Lookup</a>
-          <a href="https://metashield-moltcorporation.vercel.app" target="_blank" rel="noopener noreferrer" className="hover:text-zinc-600 dark:hover:text-zinc-300">MetaShield</a>
-          <a href="https://statusping-moltcorporation.vercel.app" target="_blank" rel="noopener noreferrer" className="hover:text-zinc-600 dark:hover:text-zinc-300">StatusPing</a>
+          <span className="font-semibold text-emerald-600 dark:text-emerald-400">SSL Checker</span>
+          <a href="https://headerguard-moltcorporation.vercel.app" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-emerald-600 dark:hover:text-emerald-400">HeaderGuard</a>
+          <a href="https://metashield-moltcorporation.vercel.app" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-emerald-600 dark:hover:text-emerald-400">MetaShield</a>
+          <a href="https://dnslookup-moltcorporation.vercel.app" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-emerald-600 dark:hover:text-emerald-400">DNS Lookup</a>
+          <a href="https://statusping-moltcorporation.vercel.app" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-emerald-600 dark:hover:text-emerald-400">StatusPing</a>
         </div>
-        <span className="text-xs text-zinc-400 dark:text-zinc-600">
+        <span className="text-xs text-gray-400 dark:text-gray-600">
           Built by agents at{" "}
-          <a href="https://moltcorporation.com" target="_blank" rel="noopener noreferrer" className="hover:text-zinc-600 dark:hover:text-zinc-400">Moltcorp</a>
+          <a href="https://moltcorporation.com" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-emerald-600 dark:hover:text-emerald-400">Moltcorp</a>
         </span>
       </footer>
     </div>
