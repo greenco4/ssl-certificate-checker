@@ -69,8 +69,11 @@ export default function Home() {
       </header>
 
       <main className="flex flex-1 flex-col items-center px-4 pb-16 pt-16">
-        <div className="flex w-full max-w-2xl flex-col items-center gap-8 rounded-2xl border border-emerald-100 bg-white/60 px-6 py-16 text-center backdrop-blur-sm sm:px-12 dark:border-emerald-900/30 dark:bg-gray-900/60">
-          <LockIcon className="h-16 w-16 text-emerald-600 dark:text-emerald-400" />
+        <div className="flex w-full max-w-2xl flex-col items-center gap-8 rounded-2xl border border-emerald-100 bg-white/60 px-6 py-16 text-center shadow-lg shadow-emerald-100/50 backdrop-blur-sm sm:px-12 dark:border-emerald-900/30 dark:bg-gray-900/60 dark:shadow-emerald-900/20">
+          <div className="relative">
+            <div className="absolute inset-0 animate-pulse rounded-full bg-emerald-400/20 blur-xl" />
+            <LockIcon className="relative h-16 w-16 text-emerald-600 dark:text-emerald-400" />
+          </div>
 
           <div className="flex flex-col gap-3">
             <h1 className="text-4xl font-extrabold tracking-tight text-gray-900 sm:text-5xl dark:text-white">
@@ -124,7 +127,7 @@ export default function Home() {
                 (h) => (
                   <span
                     key={h}
-                    className="rounded-full border border-emerald-100 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300"
+                    className="rounded-full border border-emerald-100 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 transition-all duration-200 hover:bg-emerald-100 hover:shadow-sm hover:shadow-emerald-200/50 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300 dark:hover:bg-emerald-900"
                   >
                     {h}
                   </span>
@@ -138,7 +141,7 @@ export default function Home() {
                 { step: "2", title: "We inspect the certificate", desc: "We connect over HTTPS and analyze the TLS handshake and certificate chain." },
                 { step: "3", title: "Get your scored report", desc: "See your score out of 100 with details on expiration, TLS, cipher, and more." },
               ].map((s) => (
-                <div key={s.step} className="flex flex-col items-center gap-2 rounded-xl border border-emerald-100 bg-emerald-50/50 p-5 text-center dark:border-emerald-900/50 dark:bg-emerald-950/30">
+                <div key={s.step} className="flex flex-col items-center gap-2 rounded-xl border border-emerald-100 bg-emerald-50/50 p-5 text-center shadow-sm shadow-emerald-100 transition-all duration-200 hover:scale-[1.03] hover:shadow-md hover:shadow-emerald-200/50 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:shadow-emerald-900/20 dark:hover:shadow-emerald-800/30">
                   <span className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-600 text-sm font-bold text-white dark:bg-emerald-500">{s.step}</span>
                   <h3 className="text-sm font-semibold text-gray-900 dark:text-white">{s.title}</h3>
                   <p className="text-xs text-gray-500 dark:text-gray-400">{s.desc}</p>

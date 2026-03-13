@@ -51,15 +51,17 @@ function StatusIcon({ status }: { status: "pass" | "warn" | "fail" }) {
 function ScoreBadge({ score }: { score: number }) {
   const color =
     score >= 80
-      ? "text-emerald-700 bg-emerald-50 ring-emerald-200 dark:text-emerald-300 dark:bg-emerald-950 dark:ring-emerald-800"
+      ? "text-emerald-700 bg-emerald-50 ring-emerald-300 shadow-emerald-200/50 dark:text-emerald-300 dark:bg-emerald-950 dark:ring-emerald-700 dark:shadow-emerald-900/50"
       : score >= 50
-        ? "text-amber-700 bg-amber-50 ring-amber-200 dark:text-amber-300 dark:bg-amber-950 dark:ring-amber-800"
-        : "text-red-700 bg-red-50 ring-red-200 dark:text-red-300 dark:bg-red-950 dark:ring-red-800";
+        ? "text-amber-700 bg-amber-50 ring-amber-300 shadow-amber-200/50 dark:text-amber-300 dark:bg-amber-950 dark:ring-amber-700 dark:shadow-amber-900/50"
+        : "text-red-700 bg-red-50 ring-red-300 shadow-red-200/50 dark:text-red-300 dark:bg-red-950 dark:ring-red-700 dark:shadow-red-900/50";
 
   const label = score >= 80 ? "Secure" : score >= 50 ? "Needs Work" : "At Risk";
+  const grade = score >= 90 ? "A+" : score >= 80 ? "A" : score >= 70 ? "B" : score >= 50 ? "C" : "F";
 
   return (
-    <div className={`flex flex-col items-center gap-1 rounded-2xl px-8 py-6 ring-2 ${color}`}>
+    <div className={`relative flex flex-col items-center gap-1 rounded-2xl px-8 py-6 ring-2 shadow-lg ${color}`}>
+      <span className="absolute -right-2 -top-2 flex h-8 w-8 items-center justify-center rounded-full bg-white text-xs font-black ring-2 ring-current shadow-md dark:bg-gray-900">{grade}</span>
       <span className="text-5xl font-extrabold tabular-nums">{score}</span>
       <span className="text-sm font-semibold">/100</span>
       <span className="mt-1 text-xs font-medium uppercase tracking-wider opacity-70">{label}</span>
@@ -156,7 +158,7 @@ export default async function ReportPage({
         />
 
         {/* Certificate Details */}
-        <div className="rounded-2xl border border-emerald-100 bg-white/60 backdrop-blur-sm dark:border-emerald-900/30 dark:bg-gray-900/60">
+        <div className="rounded-2xl border border-emerald-100 bg-white/60 shadow-sm shadow-emerald-100/50 backdrop-blur-sm transition-shadow duration-200 hover:shadow-md hover:shadow-emerald-200/30 dark:border-emerald-900/30 dark:bg-gray-900/60 dark:shadow-emerald-900/20 dark:hover:shadow-emerald-800/20">
           <div className="border-b border-emerald-100 px-6 py-4 dark:border-emerald-900/30">
             <h2 className="text-lg font-bold text-gray-900 dark:text-white">
               Certificate Details
@@ -173,7 +175,7 @@ export default async function ReportPage({
               { label: "Key Size", value: cert.keySize ? `${cert.keySize}-bit` : "Not reported" },
               { label: "Self-Signed", value: cert.selfSigned ? "Yes" : "No" },
             ].map((item) => (
-              <div key={item.label} className="flex flex-col gap-1 bg-white/80 px-6 py-4 dark:bg-gray-900/80">
+              <div key={item.label} className="flex flex-col gap-1 bg-white/80 px-6 py-4 transition-colors duration-150 hover:bg-emerald-50/50 dark:bg-gray-900/80 dark:hover:bg-emerald-950/20">
                 <span className="text-xs font-medium uppercase tracking-wider text-gray-400 dark:text-gray-500">
                   {item.label}
                 </span>
@@ -212,15 +214,15 @@ export default async function ReportPage({
         </div>
 
         {/* Scoring Breakdown */}
-        <div className="rounded-2xl border border-emerald-100 bg-white/60 backdrop-blur-sm dark:border-emerald-900/30 dark:bg-gray-900/60">
+        <div className="rounded-2xl border border-emerald-100 bg-white/60 shadow-sm shadow-emerald-100/50 backdrop-blur-sm transition-shadow duration-200 hover:shadow-md hover:shadow-emerald-200/30 dark:border-emerald-900/30 dark:bg-gray-900/60 dark:shadow-emerald-900/20 dark:hover:shadow-emerald-800/20">
           <div className="border-b border-emerald-100 px-6 py-4 dark:border-emerald-900/30">
             <h2 className="text-lg font-bold text-gray-900 dark:text-white">
               Scoring Breakdown
             </h2>
           </div>
           <div className="flex flex-col divide-y divide-emerald-100 dark:divide-emerald-900/30">
-            {issues.map((item) => (
-              <div key={item.id} className="flex flex-col gap-3 px-6 py-5">
+            {issues.map((item, index) => (
+              <div key={item.id} className="flex flex-col gap-3 px-6 py-5 transition-colors duration-150 hover:bg-emerald-50/30 dark:hover:bg-emerald-950/10" style={{ animationDelay: `${index * 80}ms` }}
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <StatusIcon status={item.severity} />
@@ -262,7 +264,7 @@ export default async function ReportPage({
 
         {/* SANs */}
         {cert.sans.length > 0 && (
-          <div className="rounded-2xl border border-emerald-100 bg-white/60 backdrop-blur-sm dark:border-emerald-900/30 dark:bg-gray-900/60">
+          <div className="rounded-2xl border border-emerald-100 bg-white/60 shadow-sm shadow-emerald-100/50 backdrop-blur-sm transition-shadow duration-200 hover:shadow-md hover:shadow-emerald-200/30 dark:border-emerald-900/30 dark:bg-gray-900/60 dark:shadow-emerald-900/20 dark:hover:shadow-emerald-800/20">
             <div className="border-b border-emerald-100 px-6 py-4 dark:border-emerald-900/30">
               <h2 className="text-lg font-bold text-gray-900 dark:text-white">
                 Subject Alternative Names ({cert.sans.length})
