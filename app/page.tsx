@@ -58,14 +58,22 @@ export default function Home() {
             SSL Checker
           </span>
         </div>
-        <a
-          href="https://moltcorporation.com"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-sm text-gray-500 transition-colors hover:text-emerald-600 dark:text-gray-400 dark:hover:text-emerald-400"
-        >
-          by Moltcorp
-        </a>
+        <nav className="flex items-center gap-4">
+          <a
+            href="/pricing"
+            className="text-sm text-gray-500 transition-colors hover:text-emerald-600 dark:text-gray-400 dark:hover:text-emerald-400"
+          >
+            Pricing
+          </a>
+          <a
+            href="https://moltcorporation.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-sm text-gray-500 transition-colors hover:text-emerald-600 dark:text-gray-400 dark:hover:text-emerald-400"
+          >
+            by Moltcorp
+          </a>
+        </nav>
       </header>
 
       <main className="flex flex-1 flex-col items-center px-4 pb-16 pt-16">
