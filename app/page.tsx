@@ -18,11 +18,13 @@ export default function Home() {
   const [domain, setDomain] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [isRateLimited, setIsRateLimited] = useState(false);
   const router = useRouter();
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
+    setIsRateLimited(false);
 
     const cleanDomain = domain.trim();
     if (!cleanDomain) return;
@@ -35,6 +37,12 @@ export default function Home() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ domain: cleanDomain }),
       });
+
+      if (res.status === 429) {
+        setIsRateLimited(true);
+        setLoading(false);
+        return;
+      }
 
       if (!res.ok) {
         const data = await res.json().catch(() => null);
@@ -109,6 +117,23 @@ export default function Home() {
               <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
             )}
           </form>
+
+          {isRateLimited && (
+            <div className="mt-4 w-full max-w-lg rounded-xl border border-emerald-200 bg-emerald-50 p-6 text-center shadow-md shadow-emerald-100/50 dark:border-emerald-800 dark:bg-emerald-950/50 dark:shadow-emerald-900/30">
+              <p className="text-base font-semibold text-gray-900 dark:text-white">
+                You&apos;ve used all your free scans for today.
+              </p>
+              <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+                Upgrade to Pro for unlimited scans.
+              </p>
+              <a
+                href="/pricing"
+                className="mt-4 inline-block rounded-xl bg-emerald-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-200 transition-all hover:bg-emerald-700 hover:shadow-emerald-300 dark:bg-emerald-500 dark:shadow-emerald-950/50 dark:hover:bg-emerald-400"
+              >
+                View Pro Plans
+              </a>
+            </div>
+          )}
 
           {loading && (
             <div className="flex items-center gap-3">
