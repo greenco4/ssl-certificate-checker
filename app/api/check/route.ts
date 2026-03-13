@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createHash } from "crypto";
 import { db } from "@/db";
-import { checks, paidEntitlements } from "@/db/schema";
+import { checks } from "@/db/schema";
 import { checkSsl } from "@/lib/ssl";
-import { sql, eq, and } from "drizzle-orm";
+import { checkProAccess } from "@/lib/stripe";
+import { sql } from "drizzle-orm";
 
 const FREE_LIMIT = 10;
 const WINDOW_MS = 24 * 60 * 60 * 1000;
@@ -35,16 +36,11 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Invalid domain name" }, { status: 400 });
   }
 
-  // Check Pro status
+  // Check Pro status via Moltcorp payments API
   const proEmail = request.cookies.get("sslchecker_pro_email")?.value;
   let isPro = false;
   if (proEmail) {
-    const [entitlement] = await db
-      .select()
-      .from(paidEntitlements)
-      .where(and(eq(paidEntitlements.email, proEmail.toLowerCase().trim()), eq(paidEntitlements.active, true)))
-      .limit(1);
-    isPro = !!entitlement;
+    isPro = await checkProAccess(proEmail);
   }
 
   const forwarded = request.headers.get("x-forwarded-for");
